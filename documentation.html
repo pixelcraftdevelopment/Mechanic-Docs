@@ -2063,42 +2063,6 @@ ensure pc-mechanic</code></pre>
                         <div class="dropdown-inner">
                             <div class="config-option">
                                 <div class="config-option-header">
-                                    <span class="config-option-name">Config.Debug</span>
-                                    <span class="config-option-type">boolean</span>
-                                </div>
-                                <div class="config-option-desc">
-                                    <strong>What it is:</strong> Development and troubleshooting mode toggle.<br>
-                                    <strong>What it represents:</strong> Enables verbose logging and diagnostic information output.<br>
-                                    <strong>How it works:</strong> When true, prints detailed console messages about script operations, events, database queries, and player actions.<br>
-                                    <strong>Impact:</strong> Helps developers and server admins diagnose issues. Generates significant console spam - should ONLY be enabled when actively troubleshooting problems.<br>
-                                    <strong>Performance:</strong> May cause minor performance impact due to increased logging overhead. Always disable in production.<br>
-                                    <strong>Technical:</strong> Affects print() and console logging statements throughout the script codebase.
-                                </div>
-                                <div class="config-option-default">
-                                    <span>Default:</span> <code>false</code>
-                                </div>
-                            </div>
-
-                            <div class="config-option">
-                                <div class="config-option-header">
-                                    <span class="config-option-name">Config.GameSound</span>
-                                    <span class="config-option-type">boolean</span>
-                                </div>
-                                <div class="config-option-desc">
-                                    <strong>What it is:</strong> Toggle for in-game sound effects triggered by the mechanic script.<br>
-                                    <strong>What it represents:</strong> Controls whether the script plays native GTA V sounds for actions like opening menus, installing parts, completing work orders.<br>
-                                    <strong>How it works:</strong> Uses GTA V's native PlaySoundFrontend() function to play audio feedback during various mechanic operations.<br>
-                                    <strong>Impact:</strong> When disabled, all mechanic-related sound effects are muted, providing a silent experience.<br>
-                                    <strong>Why disable:</strong> Useful if you have custom sound systems, want silent operations, or players find the sounds annoying.<br>
-                                    <strong>Note:</strong> This ONLY affects sounds triggered by THIS script - does not mute game sounds or other resources.
-                                </div>
-                                <div class="config-option-default">
-                                    <span>Default:</span> <code>false</code>
-                                </div>
-                            </div>
-
-                            <div class="config-option">
-                                <div class="config-option-header">
                                     <span class="config-option-name">Config.Target</span>
                                     <span class="config-option-type">string</span>
                                 </div>
@@ -2133,7 +2097,7 @@ ensure pc-mechanic</code></pre>
                                     <strong>Technical:</strong> Uses TaskFollowNavMeshToCoord and ground detection to smoothly move players to calculated positions based on vehicle bones.
                                 </div>
                                 <div class="config-option-default">
-                                    <span>Default:</span> <code>true</code>
+                                    <span>Default:</span> <code>false</code>
                                 </div>
                             </div>
 
@@ -2155,7 +2119,7 @@ ensure pc-mechanic</code></pre>
                                     <strong>Technical:</strong> Used in isNearEntityBones() function to check player proximity to vehicle bones via vector distance calculation.
                                 </div>
                                 <div class="config-option-default">
-                                    <span>Default:</span> <code>3.0</code>
+                                    <span>Default:</span> <code>4.0</code>
                                 </div>
                             </div>
                         </div>
@@ -2191,25 +2155,6 @@ ensure pc-mechanic</code></pre>
                                 </div>
                             </div>
 
-                            <div class="config-option">
-                                <div class="config-option-header">
-                                    <span class="config-option-name">Config.AdminsAreEmployees</span>
-                                    <span class="config-option-type">boolean</span>
-                                </div>
-                                <div class="config-option-desc">
-                                    <strong>What it is:</strong> Bypass system granting server administrators full mechanic access.<br>
-                                    <strong>What it represents:</strong> Whether server admins (ace permissions) can access ALL mechanic shops without being hired.<br>
-                                    <strong>How it works:</strong> When true, checks if player has admin ace permissions and grants them Owner-level access to every mechanic facility.<br>
-                                    <strong>Permissions granted:</strong> Full tablet access, work order management, part installation, tuning, invoicing - everything a shop owner can do.<br>
-                                    <strong>Impact:</strong> Allows admins to test, troubleshoot, or assist with mechanic operations without database modifications.<br>
-                                    <strong>Use case:</strong> Development/testing servers, or if admins need emergency access to help players with stuck work orders.<br>
-                                    <strong>Security:</strong> Only affects players with actual server admin permissions, not in-game admin jobs.<br>
-                                    <strong>Technical:</strong> Checks IsPlayerAceAllowed() for admin group.
-                                </div>
-                                <div class="config-option-default">
-                                    <span>Default:</span> <code>false</code>
-                                </div>
-                            </div>
 
                             <div class="config-option">
                                 <div class="config-option-header">
@@ -2317,10 +2262,11 @@ ensure pc-mechanic</code></pre>
                                     <span class="config-option-type">string</span>
                                 </div>
                                 <div class="config-option-desc">
-                                    Unit for mileage display ("km" or "mi")
+                                    Unit for mileage display.<br>
+                                    <strong>Options:</strong> "kilometers", "miles"
                                 </div>
                                 <div class="config-option-default">
-                                    <span>Default:</span> <code>"km"</code>
+                                    <span>Default:</span> <code>"kilometers"</code>
                                 </div>
                             </div>
 
@@ -2334,6 +2280,56 @@ ensure pc-mechanic</code></pre>
                                 </div>
                                 <div class="config-option-default">
                                     <span>Default:</span> <code>3</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.AutoPurgeNonOwnedVehicles</span>
+                                    <span class="config-option-type">boolean</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Automatically purge mileage/servicing records for non-owned vehicles on server start.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>true</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2>Servicing System</h2>
+                <div class="dropdown">
+                    <div class="dropdown-header">
+                        <h4>Vehicle Maintenance Configuration</h4>
+                        <span class="dropdown-icon">▼</span>
+                    </div>
+                    <div class="dropdown-content">
+                        <div class="dropdown-inner">
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.ServicingDegradation</span>
+                                    <span class="config-option-type">boolean</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Enable vehicle part degradation over distance driven.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>true</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.ServiceNotifyValue</span>
+                                    <span class="config-option-type">number</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Part health percentage threshold to trigger service warning notifications.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>20</code>
                                 </div>
                             </div>
                         </div>
@@ -2351,13 +2347,14 @@ ensure pc-mechanic</code></pre>
                             <div class="config-option">
                                 <div class="config-option-header">
                                     <span class="config-option-name">Config.BoostKey</span>
-                                    <span class="config-option-type">number</span>
+                                    <span class="config-option-type">string</span>
                                 </div>
                                 <div class="config-option-desc">
-                                    Key code for activating nitrous boost (default: 244 = RMENU/M key)
+                                    Key name for activating nitrous boost.<br>
+                                    <strong>Example:</strong> "RMENU", "LMENU", "E"
                                 </div>
                                 <div class="config-option-default">
-                                    <span>Default:</span> <code>244</code>
+                                    <span>Default:</span> <code>"RMENU"</code>
                                 </div>
                             </div>
 
@@ -2410,6 +2407,344 @@ ensure pc-mechanic</code></pre>
                                 </div>
                                 <div class="config-option-default">
                                     <span>Default:</span> <code>3</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.BoostPurgingDrainRate</span>
+                                    <span class="config-option-type">number</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Rate at which nitrous drains when purging.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>0.1</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.BoostAllowPartialRefill</span>
+                                    <span class="config-option-type">boolean</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Allow refilling nitrous bottles before they are empty.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>true</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2>Stance Configuration</h2>
+                <div class="dropdown">
+                    <div class="dropdown-header">
+                        <h4>Suspension & Wheel Fitment Limits</h4>
+                        <span class="dropdown-icon">▼</span>
+                    </div>
+                    <div class="dropdown-content">
+                        <div class="dropdown-inner">
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.StanceMinSuspensionHeight</span>
+                                    <span class="config-option-type">number</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Minimum suspension height adjustment (negative = lowered).
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>-0.3</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.StanceMaxSuspensionHeight</span>
+                                    <span class="config-option-type">number</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Maximum suspension height adjustment (positive = raised).
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>0.3</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.StanceMinCamber</span>
+                                    <span class="config-option-type">number</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Minimum wheel camber angle.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>0.0</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.StanceMaxCamber</span>
+                                    <span class="config-option-type">number</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Maximum wheel camber angle.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>0.5</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.StanceMinTrackWidth</span>
+                                    <span class="config-option-type">number</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Minimum track width (wheel offset).
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>0.5</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.StanceMaxTrackWidth</span>
+                                    <span class="config-option-type">number</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Maximum track width (wheel offset).
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>1.25</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.StanceNearbyVehiclesFreqMs</span>
+                                    <span class="config-option-type">number</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    How often (in milliseconds) to update stance on nearby vehicles.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>500</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2>Tuning Configuration</h2>
+                <div class="dropdown">
+                    <div class="dropdown-header">
+                        <h4>Performance Upgrade Behavior</h4>
+                        <span class="dropdown-icon">▼</span>
+                    </div>
+                    <div class="dropdown-content">
+                        <div class="dropdown-inner">
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.TuningGiveInstalledItemBackOnRemoval</span>
+                                    <span class="config-option-type">boolean</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Return the previously installed tuning item when replacing with a new one.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>false</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2>Minigame Configuration</h2>
+                <div class="dropdown">
+                    <div class="dropdown-header">
+                        <h4>Skill Check Settings</h4>
+                        <span class="dropdown-icon">▼</span>
+                    </div>
+                    <div class="dropdown-content">
+                        <div class="dropdown-inner">
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.UseSkillbars</span>
+                                    <span class="config-option-type">boolean</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Enable skill check minigames for installations. When false, uses progress bar instead.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>true</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.ProgressBarDuration</span>
+                                    <span class="config-option-type">number</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Duration (in ms) for progress bar when UseSkillbars is false.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>10000</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.maxMiniGameAttempts</span>
+                                    <span class="config-option-type">number</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Maximum failed attempts before minigame fails completely.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>3</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.MiniGameDifficulty</span>
+                                    <span class="config-option-type">table</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Array of difficulty levels for skill check segments.<br>
+                                    <strong>Options per segment:</strong> "easy", "medium", "hard"
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>{ "easy", "easy", "easy", "easy", "easy" }</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.MiniGameKeys</span>
+                                    <span class="config-option-type">table</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Keys used for skill check minigame.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>{ "w", "a", "s", "d" }</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2>Pricing Configuration</h2>
+                <div class="dropdown">
+                    <div class="dropdown-header">
+                        <h4>Economy Settings</h4>
+                        <span class="dropdown-icon">▼</span>
+                    </div>
+                    <div class="dropdown-content">
+                        <div class="dropdown-inner">
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.VehiclePricingInParts</span>
+                                    <span class="config-option-type">boolean</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Scale modification prices based on vehicle value. When true, price = vehicleValue × vehiclevaluePortion.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>true</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2>User Interface</h2>
+                <div class="dropdown">
+                    <div class="dropdown-header">
+                        <h4>UI Settings</h4>
+                        <span class="dropdown-icon">▼</span>
+                    </div>
+                    <div class="dropdown-content">
+                        <div class="dropdown-inner">
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.DiffPlateWhileModding</span>
+                                    <span class="config-option-type">string | false</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Temporary license plate text shown while vehicle is being modified. Set to false to disable.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>"BiteMe"</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2>Discord Webhooks</h2>
+                <div class="dropdown">
+                    <div class="dropdown-header">
+                        <h4>Logging Configuration</h4>
+                        <span class="dropdown-icon">▼</span>
+                    </div>
+                    <div class="dropdown-content">
+                        <div class="dropdown-inner">
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.DiscordWebhooks.ImageUrl</span>
+                                    <span class="config-option-type">string</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Avatar image URL for Discord webhook messages.
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.DiscordWebhooks.WorkOrdersLog</span>
+                                    <span class="config-option-type">string</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Webhook URL for work order/job request logs.
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.DiscordWebhooks.ServiceLog</span>
+                                    <span class="config-option-type">string</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Webhook URL for servicing activity logs.
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.DiscordWebhooks.BillingLog</span>
+                                    <span class="config-option-type">string</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Webhook URL for invoice and payment logs.
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.DiscordWebhooks.StaffManagementLog</span>
+                                    <span class="config-option-type">string</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Webhook URL for employee/mechanic management event logs.
                                 </div>
                             </div>
                         </div>
@@ -2475,6 +2810,32 @@ ensure pc-mechanic</code></pre>
                                     <span>Default:</span> <code>38</code>
                                 </div>
                             </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.CustomiseVehiclePrompt</span>
+                                    <span class="config-option-type">string</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Text displayed when near a vehicle in a shop zone prompting customization.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>"[E] Customise vehicle"</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.AllowedConnectionDistance</span>
+                                    <span class="config-option-type">number</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Maximum distance to detect nearby vehicles for tablet connection.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>4.0</code>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2524,10 +2885,67 @@ ensure pc-mechanic</code></pre>
                                     <span class="config-option-type">string</span>
                                 </div>
                                 <div class="config-option-desc">
-                                    Notification system: "auto", "ox_lib", "okokNotify", "ps-ui", etc.
+                                    Notification system.<br>
+                                    <strong>Options:</strong> "auto", "default", "ox_lib", "lation_ui", "ps-ui", "okokNotify", "nox_notify"
                                 </div>
                                 <div class="config-option-default">
                                     <span>Default:</span> <code>"auto"</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.ProgressBar</span>
+                                    <span class="config-option-type">string</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Progress bar style for actions.<br>
+                                    <strong>Options:</strong> "ox-circle", "ox-bar", "lation_ui", "qb"
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>"ox-bar"</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.SkillCheck</span>
+                                    <span class="config-option-type">string</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Skill check minigame system.<br>
+                                    <strong>Options:</strong> "auto", "ox", "qb", "lation_ui"
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>"auto"</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.DrawText</span>
+                                    <span class="config-option-type">string</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Text UI display system.<br>
+                                    <strong>Options:</strong> "auto", "ox_lib", "okokTextUI", "ps-ui", "lation_ui", "qb"
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>"auto"</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.Menus</span>
+                                    <span class="config-option-type">string</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    Context menu system.<br>
+                                    <strong>Options:</strong> "ox", "lation_ui"
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>"ox"</code>
                                 </div>
                             </div>
 
@@ -2537,10 +2955,11 @@ ensure pc-mechanic</code></pre>
                                     <span class="config-option-type">string</span>
                                 </div>
                                 <div class="config-option-desc">
-                                    Society banking system: "qb-management" or custom
+                                    Society banking system.<br>
+                                    <strong>Options:</strong> "auto", "okokBanking", "fd_banking", "Renewed-Banking", "qb-banking", "qb-management", "esx_addonaccount"
                                 </div>
                                 <div class="config-option-default">
-                                    <span>Default:</span> <code>"qb-management"</code>
+                                    <span>Default:</span> <code>"auto"</code>
                                 </div>
                             </div>
                         </div>
