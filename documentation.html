@@ -1427,6 +1427,10 @@
                     <a class="nav-item" data-section="installation">Installation</a>
                     <a class="nav-item" data-section="dependencies">Dependencies</a>
                 </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Compatibility</div>
+                    <a class="nav-item" data-section="compatibility">Compatibility</a>
+                </div>
 
                 <div class="nav-section">
                     <div class="nav-section-title">Configuration</div>
@@ -1506,6 +1510,98 @@
                     <li>Invoice and billing system</li>
                 </ul>
             </section>
+            <section class="section" id="compatibility">
+            <h1>Compatibility</h1>
+            <p>PC Mechanic can integrate with external garage systems to properly save and restore all installed modifications.</p>
+
+            <div class="dropdown">
+                <div class="dropdown-header">
+                    <h4>qb-garages</h4>
+                    <span class="dropdown-icon">▼</span>
+                </div>
+                <div class="dropdown-content">
+                    <div class="dropdown-inner">
+                        <h3>Client / main.lua – PC Mechanic Integration</h3>
+                        <p>
+                            Open <code>qb-garages/client/main.lua</code> and locate your existing vehicle property calls.
+                            You must replace the framework vehicle property helpers with the PC Mechanic exports:
+                        </p>
+
+                        <h4>1. Replace the vehicle props getter</h4>
+                        <p><strong>Replace this function call wherever it is used in qb-garages:</strong></p>
+                        <pre><code>local vehicleProps = QBCore.Functions.GetVehicleProperties(veh)</code></pre>
+                        <p><strong>With this PC Mechanic export:</strong></p>
+                        <pre><code>local vehicleProps = exports['pc-mechanic']:getmods(veh, true)</code></pre>
+
+                        <h4>2. Replace the vehicle props setter</h4>
+                        <p><strong>Replace this function call wherever qb-garages applies vehicle properties:</strong></p>
+                        <pre><code>QBCore.Functions.SetVehicleProperties(veh, vehicleProps)</code></pre>
+                        <p><strong>With this PC Mechanic export:</strong></p>
+                        <pre><code>exports['pc-mechanic']:setmods(veh, vehicleProps, true)</code></pre>
+
+                        <hr>
+
+                        <h3>DepositVehicle – Full Replacement Example</h3>
+                        <p>
+                            In <code>qb-garages/client/main.lua</code>, find the
+                            <code>DepositVehicle</code> function and replace the whole function with the version below
+                            (this already uses <code>getmods</code> and <code>setmods</code> correctly):
+                        </p>
+
+                        <pre><code>local function DepositVehicle(veh, data)
+                            local plate = QBCore.Functions.GetPlate(veh)
+
+                            QBCore.Functions.TriggerCallback('qb-garages:server:canDeposit', function(canDeposit)
+                                if canDeposit then
+                                    local bodyDamage = math.ceil(GetVehicleBodyHealth(veh))
+                                    local engineDamage = math.ceil(GetVehicleEngineHealth(veh))
+                                    local totalFuel = exports[Config.FuelResource]:GetFuel(veh)
+
+                                    -- OLD (REMOVE / DO NOT USE WITH PC MECHANIC):
+                                    -- TriggerServerEvent('qb-mechanicjob:server:SaveVehicleProps', QBCore.Functions.GetVehicleProperties(veh))
+
+                                    -- NEW: PC Mechanic compatible props handling
+                                    local vehicleProps = exports['pc-mechanic']:getmods(veh, true)
+                                    if vehicleProps then
+                                        exports['pc-mechanic']:setmods(veh, vehicleProps, true)
+                                    end
+
+                                    TriggerServerEvent('qb-garages:server:updateVehicleStats', plate, totalFuel, engineDamage, bodyDamage)
+                                    CheckPlayers(veh)
+
+                                    if plate then
+                                        TriggerServerEvent('qb-garages:server:UpdateOutsideVehicle', plate, nil)
+                                    end
+
+                                    QBCore.Functions.Notify(Lang:t('success.vehicle_parked'), 'primary', 4500)
+                                else
+                                    QBCore.Functions.Notify(Lang:t('error.not_owned'), 'error', 3500)
+                                end
+                            end, plate, data.type, data.indexgarage, 1)
+                        end</code></pre>
+
+                        <div class="alert alert-info">
+                            <div class="alert-title">ℹ Summary</div>
+                            <p>
+                                Anywhere qb-garages previously used
+                                <code>QBCore.Functions.GetVehicleProperties</code> /
+                                <code>QBCore.Functions.SetVehicleProperties</code>,
+                                you must now use
+                                <code>exports['pc-mechanic']:getmods</code> and
+                                <code>exports['pc-mechanic']:setmods</code> instead to keep all PC Mechanic modifications in sync.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                <div class="alert alert-info">
+                    <div class="alert-title">💡 Tip</div>
+                    <p>Most other garages are comptible by default, otherwise you can check exports(setmods and getmods)</p>
+                </div>
+        </section>
+
+        </section>
 
             <!-- Installation Section -->
             <section class="section" id="installation">
@@ -1538,7 +1634,10 @@
                     <div class="alert-title">💡 Tip</div>
                     <p>Check your server console after first start to ensure all tables were created successfully.</p>
                 </div>
-
+               <div class="alert alert-danger">
+                    <div class="alert-title">❌ Important</div>
+                    <p>Make sure pc_mechanic_business_info is filled with your configured shop locations, if not, re run the script again</p>
+                </div>
                 <h2>Step 3: Configure server.cfg</h2>
                 <p>Add the following to your <code>server.cfg</code> in the correct order:</p>
                 <pre><code># Required dependencies
@@ -1854,7 +1953,7 @@ ensure pc-mechanic</code></pre>
                 <h2>Localization Settings</h2>
                 <div class="dropdown">
                     <div class="dropdown-header">
-                        <h4>Language & Regional Settings</h4>
+                        <h4>Language Settings</h4>
                         <span class="dropdown-icon">▼</span>
                     </div>
                     <div class="dropdown-content">
@@ -1876,28 +1975,6 @@ ensure pc-mechanic</code></pre>
                                     <span>Default:</span> <code>"en"</code>
                                 </div>
                             </div>
-
-                            <div class="config-option">
-                                <div class="config-option-header">
-                                    <span class="config-option-name">Config.NumberAndDateFormat</span>
-                                    <span class="config-option-type">string</span>
-                                </div>
-                                <div class="config-option-desc">
-                                    <strong>What it is:</strong> Locale string for number and date formatting standards.<br>
-                                    <strong>What it represents:</strong> Controls how numbers, dates, and times are displayed throughout the UI.<br>
-                                    <strong>How it works:</strong> Uses JavaScript Intl.NumberFormat and Intl.DateTimeFormat standards.<br>
-                                    <strong>Examples:</strong><br>
-                                    - "en-US": 1,234.56 and 12/31/2023<br>
-                                    - "de-DE": 1.234,56 and 31.12.2023<br>
-                                    - "fr-FR": 1 234,56 and 31/12/2023<br>
-                                    <strong>Impact:</strong> Affects price displays, mileage numbers, timestamps, and all numeric data in tablet.<br>
-                                    <strong>Technical:</strong> This is separate from Config.Locale because language != number format (e.g., UK English uses "en-GB" format).
-                                </div>
-                                <div class="config-option-default">
-                                    <span>Default:</span> <code>"en-US"</code>
-                                </div>
-                            </div>
-
                             <div class="config-option">
                                 <div class="config-option-header">
                                     <span class="config-option-name">Config.Currency</span>
@@ -1907,7 +1984,46 @@ ensure pc-mechanic</code></pre>
                                     <strong>What it is:</strong> ISO 4217 currency code for monetary values.<br>
                                     <strong>What it represents:</strong> The currency symbol/code displayed next to all prices.<br>
                                     <strong>How it works:</strong> Combined with NumberAndDateFormat to properly format currency (e.g., $1,234.56 or 1.234,56 €).<br>
-                                    <strong>Common codes:</strong> USD ($), EUR (€), GBP (£), CAD (C$), AUD (A$), JPY (¥), etc.<br>
+                                    <strong>Common codes:</strong>         USD: '$',        // US Dollar
+                                                                            EUR: '€',        // Euro
+                                                                            JPY: '¥',        // Japanese Yen
+                                                                            GBP: '£',        // British Pound
+                                                                            AUD: 'A$',       // Australian Dollar
+                                                                            CAD: 'C$',       // Canadian Dollar
+                                                                            CHF: 'CHF',      // Swiss Franc
+                                                                            CNY: '¥',        // Chinese Yuan
+                                                                            HKD: 'HK$',      // Hong Kong Dollar
+                                                                            NZD: 'NZ$',      // New Zealand Dollar
+                                                                            SEK: 'kr',       // Swedish Krona
+                                                                            KRW: '₩',        // South Korean Won
+                                                                            SGD: 'S$',       // Singapore Dollar
+                                                                            NOK: 'kr',       // Norwegian Krone
+                                                                            MXN: 'MX$',      // Mexican Peso
+                                                                            INR: '₹',        // Indian Rupee
+                                                                            RUB: '₽',        // Russian Ruble
+                                                                            ZAR: 'R',        // South African Rand
+                                                                            TRY: '₺',        // Turkish Lira
+                                                                            BRL: 'R$',       // Brazilian Real
+                                                                            TWD: 'NT$',      // Taiwan Dollar
+                                                                            DKK: 'kr',       // Danish Krone
+                                                                            PLN: 'zł',       // Polish Zloty
+                                                                            THB: '฿',        // Thai Baht
+                                                                            IDR: 'Rp',       // Indonesian Rupiah
+                                                                            HUF: 'Ft',       // Hungarian Forint
+                                                                            CZK: 'Kč',       // Czech Koruna
+                                                                            ILS: '₪',        // Israeli Shekel
+                                                                            PHP: '₱',        // Philippine Peso
+                                                                            AED: 'د.إ',      // UAE Dirham
+                                                                            SAR: '﷼',        // Saudi Riyal
+                                                                            MYR: 'RM',       // Malaysian Ringgit
+                                                                            PKR: '₨',        // Pakistani Rupee
+                                                                            VND: '₫',        // Vietnamese Dong
+                                                                            COP: 'COL$',     // Colombian Peso
+                                                                            ARS: 'ARS$',     // Argentine Peso
+                                                                            KWD: 'KD',       // Kuwaiti Dinar
+                                                                            QAR: '﷼',        // Qatari Riyal
+                                                                            BHD: 'BD',       // Bahraini Dinar
+                                                                            NGN: '₦'         // Nigerian Naira, etc.<br>
                                     <strong>Impact:</strong> Changes currency symbol in shop prices, invoices, parts costs, and all financial displays.<br>
                                     <strong>Note:</strong> This is DISPLAY ONLY - doesn't affect actual framework money values, only how they appear.
                                 </div>
@@ -1999,6 +2115,49 @@ ensure pc-mechanic</code></pre>
                                     <span>Default:</span> <code>"ox_target"</code>
                                 </div>
                             </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.AutoPositionPlayer</span>
+                                    <span class="config-option-type">boolean</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    <strong>What it is:</strong> Controls whether players are automatically moved to the correct position during minigames.<br>
+                                    <strong>What it represents:</strong> Player positioning automation for repair/inspection minigames (engine work, wheel work, etc.).<br>
+                                    <strong>How it works:</strong><br>
+                                    - <code>true</code>: Players automatically walk to the correct position in front of the engine or beside wheels when starting minigames.<br>
+                                    - <code>false</code>: Players must manually position themselves near the engine/wheels before starting minigames.<br>
+                                    <strong>When to enable:</strong> For smoother user experience - players don't need to find exact positioning.<br>
+                                    <strong>When to disable:</strong> If you want more manual control and immersion, requiring players to position themselves correctly.<br>
+                                    <strong>Impact:</strong> Affects minigames like engine swaps, oil changes, tire inspections, and other positional tasks.<br>
+                                    <strong>Technical:</strong> Uses TaskFollowNavMeshToCoord and ground detection to smoothly move players to calculated positions based on vehicle bones.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>true</code>
+                                </div>
+                            </div>
+
+                            <div class="config-option">
+                                <div class="config-option-header">
+                                    <span class="config-option-name">Config.MinigameInteractionDistance</span>
+                                    <span class="config-option-type">number</span>
+                                </div>
+                                <div class="config-option-desc">
+                                    <strong>What it is:</strong> Maximum distance (in game units) players can be from vehicle parts to start minigames.<br>
+                                    <strong>What it represents:</strong> The interaction radius for engine, wheel, and other vehicle component minigames.<br>
+                                    <strong>How it works:</strong> Measures distance between player position and vehicle bone positions (engine, wheels, etc.). If distance exceeds this value, player receives "too far" notification.<br>
+                                    <strong>Recommended values:</strong><br>
+                                    - <code>2.0</code>: Very close - player must be right next to the component<br>
+                                    - <code>3.0</code>: Default - balanced distance for most scenarios<br>
+                                    - <code>5.0</code>: Generous - allows starting from further away<br>
+                                    <strong>Impact:</strong> Lower values = more precision required. Higher values = more forgiving but less realistic.<br>
+                                    <strong>Use with Config.AutoPositionPlayer:</strong> When auto-positioning is disabled, this determines how close players must manually position themselves.<br>
+                                    <strong>Technical:</strong> Used in isNearEntityBones() function to check player proximity to vehicle bones via vector distance calculation.
+                                </div>
+                                <div class="config-option-default">
+                                    <span>Default:</span> <code>3.0</code>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2020,12 +2179,12 @@ ensure pc-mechanic</code></pre>
                                     <strong>What it is:</strong> Toggle between script's built-in job system and your framework's job system.<br>
                                     <strong>What it represents:</strong> How employee/mechanic status is tracked and validated.<br>
                                     <strong>How it works:</strong><br>
-                                    - <code>false</code> (default): Uses your framework's job system (QBCore jobs, ESX jobs, etc.). Players must have the mechanic job in their framework data.<br>
-                                    - <code>true</code>: Uses the script's internal database-driven employee system. Completely independent from framework jobs.<br>
-                                    <strong>When to use internal:</strong> If you want mechanics who DON'T have the framework job, or want multiple independent mechanic businesses with separate employee lists.<br>
+                                    - <code>false</code>: Uses the script's database-driven employee system. Completely independent from framework jobs.<br>
+                                    - <code>true</code> (default): Uses your internal framework's job system (QBCore jobs, ESX jobs, etc.). Players must have the mechanic job in their framework data.<br>
+                                    <strong>When to use script's:</strong> If you want mechanics who DON'T have the framework job, or want multiple independent mechanic businesses with separate employee lists.<br>
                                     <strong>When to use framework:</strong> If you want mechanics to use your existing job system for duty, salary, etc.<br>
                                     <strong>Impact:</strong> Determines where employee checks look for authorization - framework job data vs script database.<br>
-                                    <strong>Technical:</strong> Internal system stores employees in a SQL table; framework system calls GetJob() exports.
+                                    <strong>Technical:</strong> Script system stores employees in a SQL table; Internal system framework system calls GetJob() exports.
                                 </div>
                                 <div class="config-option-default">
                                     <span>Default:</span> <code>false</code>
@@ -2058,13 +2217,12 @@ ensure pc-mechanic</code></pre>
                                     <span class="config-option-type">boolean</span>
                                 </div>
                                 <div class="config-option-desc">
-                                    <strong>What it is:</strong> Permission for mechanics to service their own personal vehicles.<br>
-                                    <strong>What it represents:</strong> Whether mechanics can select themselves as the customer when creating work orders.<br>
+                                    <strong>What it is:</strong> Permission for mechanics to claim their own service orders.<br>
+                                    <strong>What it represents:</strong> Whether mechanics can claim their own orders or not.<br>
                                     <strong>How it works:</strong> When true, mechanics appear in the nearby player list during work order creation and can perform services on their own cars.<br>
                                     <strong>Impact:</strong><br>
-                                    - <code>true</code>: Mechanics can give themselves free/discounted service, install parts on their vehicles, modify their own cars.<br>
-                                    - <code>false</code>: Mechanics cannot create work orders for themselves - must ask another mechanic or go elsewhere.<br>
-                                    <strong>Abuse prevention:</strong> Consider combining with role permissions (allowFreeService) to prevent mechanics from giving themselves unlimited free upgrades.<br>
+                                    - <code>true</code>: Mechanics can create, claim and service their own vehicles.<br>
+                                    - <code>false</code>: Mechanics cannot create work orders but can't claim them themselves.<br>
                                     <strong>Requires:</strong> Config.NearbySelfFlag must be true for this to work.<br>
                                     <strong>Realistic RP:</strong> Set false for realism (mechanics can't repair their own car), or true for convenience.
                                 </div>
@@ -2079,15 +2237,15 @@ ensure pc-mechanic</code></pre>
                                     <span class="config-option-type">boolean</span>
                                 </div>
                                 <div class="config-option-desc">
-                                    <strong>What it is:</strong> Integration with society/business banking systems.<br>
-                                    <strong>What it represents:</strong> Whether the shop has a shared bank account for business funds.<br>
+                                    <strong>What it is:</strong> Integration of shops with society/business banking systems.<br>
+                                    <strong>What it represents:</strong> Whether the shop(offline) has a shared bank account for business funds.<br>
                                     <strong>How it works:</strong><br>
-                                    - <code>true</code>: Integrates with your configured society banking (Config.SocietyBanking). Enables deposit/withdraw features in management tablet.<br>
+                                    - <code>true</code>: Integrates with your configured society banking (Config.SocietyBanking). Enables payment of parts using the shared socirty account.<br>
                                     - <code>false</code>: Disables all society banking features. Payments go directly to individual mechanics' accounts.<br>
-                                    <strong>Impact:</strong> When enabled, invoices can be paid to shop society account, owners can withdraw funds, financial analytics track society balance.<br>
-                                    <strong>When disabled:</strong> All payment goes straight to the mechanic who completed the work order. No shared business funds.<br>
+                                    <strong>Impact:</strong> When enabled, All shop(offline) purchases deduct amount from the shared mechanic shop's balance.<br>
+                                    <strong>When disabled:</strong> All payment goes straight to the mechanic who are buying from the shops.<br>
                                     <strong>Requires:</strong> Config.SocietyBanking must point to a valid society system (qb-management, fd_banking, etc.).<br>
-                                    <strong>Technical:</strong> Calls society account exports for deposits, withdrawals, and balance checks.
+                                    <strong>Technical:</strong> Calls society account exports for payment of shop orders.
                                 </div>
                                 <div class="config-option-default">
                                     <span>Default:</span> <code>true</code>
@@ -2101,7 +2259,7 @@ ensure pc-mechanic</code></pre>
                                 </div>
                                 <div class="config-option-desc">
                                     <strong>What it is:</strong> Which player account type is used for invoice payments.<br>
-                                    <strong>What it represents:</strong> Whether customers pay with bank account or cash on hand.<br>
+                                    <strong>What it represents:</strong> Whether customers pay with bank account or cash on hand for shop(offline) orders.<br>
                                     <strong>Options:</strong><br>
                                     - <code>"bank"</code>: Payments deducted from player's bank account (ATM/card payment).<br>
                                     - <code>"cash"</code>: Payments deducted from cash inventory (physical cash).<br>
@@ -4590,21 +4748,6 @@ ensure pc-mechanic</code></pre>
                 </div>
 
                 <h2>Shop Settings</h2>
-                <div class="config-option">
-                    <div class="config-option-header">
-                        <span class="config-option-name">Config.Shop.Enabled</span>
-                        <span class="config-option-type">boolean</span>
-                    </div>
-                    <div class="config-option-desc">
-                        <strong>What it is:</strong> Master toggle for the entire parts shop system.<br>
-                        <strong>What it does:</strong> When enabled, mechanics can access the shop through the tablet to order parts. When disabled, all shop functionality is turned off.<br>
-                        <strong>Impact:</strong> Disabling this prevents mechanics from ordering parts through the tablet, forcing manual item distribution.
-                    </div>
-                    <div class="config-option-default">
-                        <span>Default:</span> <code>true</code>
-                    </div>
-                </div>
-
                 <div class="config-option">
                     <div class="config-option-header">
                         <span class="config-option-name">Config.Shop.DeliveryTimeMinMinutes</span>
